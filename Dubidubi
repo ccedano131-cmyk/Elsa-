@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Para ti 💌</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --rose:  #c0394a;
+      --blush: #f7cdd5;
+      --cream: #fdf6f0;
+      --ink:   #2a1a1f;
+      --petal: #e8a0aa;
+      --gold:  #c9a84c;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--cream);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Lato', sans-serif;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .petal {
+      position: fixed;
+      width: 10px; height: 14px;
+      background: radial-gradient(ellipse at 40% 30%, #f4b8c2, #d96075);
+      border-radius: 50% 0 50% 0;
+      opacity: 0;
+      animation: fall linear infinite;
+      pointer-events: none;
+    }
+    @keyframes fall {
+      0%   { transform: translateY(-20px) rotate(0deg); opacity: .7; }
+      100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+      animation: fadeIn .6s ease both;
+    }
+    .screen.active { display: flex; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    #q-screen .big-heart {
+      font-size: 5rem;
+      animation: pulse 1.4s ease-in-out infinite;
+      display: block;
+      margin-bottom: 1.2rem;
+    }
+    @keyframes pulse {
+      0%,100% { transform: scale(1); }
+      50%      { transform: scale(1.12); }
+    }
+
+    #q-screen h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 6vw, 3.2rem);
+      color: var(--rose);
+      letter-spacing: .02em;
+      margin-bottom: 2.5rem;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 1.4rem;
+      align-items: center;
+    }
+
+    .btn {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.3rem;
+      padding: .8rem 2.4rem;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: transform .15s, box-shadow .15s, font-size .3s, padding .3s, opacity .3s;
+      letter-spacing: .04em;
+    }
+    .btn:active { transform: scale(.96); }
+
+    .btn-yes {
+      background: linear-gradient(135deg, var(--rose), #9b2335);
+      color: #fff;
+      box-shadow: 0 6px 22px rgba(192,57,74,.45);
+    }
+    .btn-yes:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 30px rgba(192,57,74,.55);
+    }
+
+    .btn-no {
+      background: transparent;
+      color: var(--rose);
+      border: 2px solid var(--petal);
+      transform-origin: center;
+    }
+    .btn-no:hover { background: var(--blush); }
+
+    #letter-screen {
+      max-width: 600px;
+      width: 95vw;
+      max-height: 95vh;
+      overflow-y: auto;
+      padding: 1rem;
+    }
+
+    #letter-screen::-webkit-scrollbar { width: 4px; }
+    #letter-screen::-webkit-scrollbar-thumb { background: var(--petal); border-radius: 4px; }
+
+    .envelope-open {
+      font-size: 3rem;
+      margin-bottom: .8rem;
+      animation: bounce .6s ease;
+    }
+    @keyframes bounce {
+      0%,100% { transform: translateY(0); }
+      40%      { transform: translateY(-14px); }
+    }
+
+    .letter-card {
+      background: #fff;
+      border-radius: 4px;
+      padding: 2.8rem 3rem;
+      position: relative;
+      box-shadow: 0 2px 0 var(--gold), 0 6px 40px rgba(42,26,31,.12);
+      text-align: left;
+      line-height: 2;
+    }
+
+    .letter-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        transparent, transparent 31px,
+        #f0e8e8 31px, #f0e8e8 32px
+      );
+      pointer-events: none;
+      border-radius: 4px;
+      opacity: .35;
+    }
+
+    .letter-header {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      color: var(--rose);
+      font-size: 1.1rem;
+      margin-bottom: 1.4rem;
+    }
+
+    .letter-body {
+      font-family: 'Lato', sans-serif;
+      font-weight: 300;
+      color: var(--ink);
+      font-size: 1rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .letter-body p {
+      margin-bottom: 1.2rem;
+    }
+
+    .list-title {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      color: var(--rose);
+      font-size: 1rem;
+      margin: 1.6rem 0 1rem;
+    }
+
+    .things-list {
+      list-style: none;
+      padding: 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    .things-list li {
+      font-family: 'Lato', sans-serif;
+      font-weight: 300;
+      color: var(--ink);
+      font-size: .97rem;
+      padding: .4rem 0 .4rem 1.8rem;
+      position: relative;
+      border-bottom: 1px dashed #f0dde0;
+      line-height: 1.6;
+    }
+
+    .things-list li::before {
+      content: attr(data-n);
+      position: absolute;
+      left: 0;
+      color: var(--petal);
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: .85rem;
+    }
+
+    .letter-signature {
+      margin-top: 1.8rem;
+      text-align: right;
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      color: var(--rose);
+      font-size: 1.15rem;
+    }
+
+    .confetti-hearts {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .ch {
+      position: absolute;
+      font-size: 1.4rem;
+      animation: flyUp 2.5s ease-out forwards;
+    }
+    @keyframes flyUp {
+      0%   { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-80vh) scale(.4) rotate(30deg); }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="petals"></div>
+
+  <!-- Screen 1: Pregunta -->
+  <div class="screen active" id="q-screen">
+    <span class="big-heart">💕</span>
+    <h1>¿Me amas?</h1>
+    <div class="btn-group">
+      <button class="btn btn-yes" onclick="showLetter()">Sí 💖</button>
+      <button class="btn btn-no" id="btn-no" onclick="shrinkNo()">No</button>
+    </div>
+  </div>
+
+  <!-- Screen 2: Carta -->
+  <div class="screen" id="letter-screen">
+    <div class="envelope-open">💌</div>
+    <div class="letter-card">
+      <p class="letter-header">Dubidubi 🌸</p>
+      <div class="letter-body">
+        <p>Hola mi niña hermosa.</p>
+
+        <p>Sé que puede ser una tontería esto de escribirte una carta así, pero ns, quería dedicarte palabras aunque sea, porque siento que a veces no sé muy bien cómo decirte las cosas en persona y se me quedan ahí guardadas.</p>
+
+        <p>Sé que no soy el chico más impresionante que puedes encontrar, y de verdad que me alegra y me sorprende a la vez que estés aquí. Este primer mes contigo ha sido tranquilo, sin peleas reales, sin dramas grandes, y eso para mí vale mucho aunque quizás suene a poco. Todavía no nos hemos peleado de verdad, puede que nos falte, pero lo que sí sé es que es lindo tenerte a mi lado aunque sea por unos momentos más.</p>
+
+        <p>No sé cuándo te vas del país y hay veces que lo pienso y no me gusta cómo se siente, pero aun así te agradezco que quieras seguir intentándolo conmigo sabiendo eso. No sé qué va a pasar ni creo que nadie lo sepa, pero me alegra que por ahora sigas aquí.</p>
+
+        <p>Hay veces que mis acciones o lo que digo o dejo de decir puede hacer que pienses que no me importas, y quiero que sepas que no es así. Cuando estoy solo en mi habitación me pongo a pensar en lo divertido que sería tenerte cerca, aunque fuera sin hablar, sin hacer nada especial, solo estar.</p>
+
+        <p>Y ya que estoy escribiendo esto, quería también decirte algunas cosas que me gustan de ti, porque creo que tampoco te lo digo mucho y es justo que lo sepas:</p>
+      </div>
+
+      <p class="list-title">Cosas que me gustan de ti — ns, como 15 supongo</p>
+
+      <ul class="things-list">
+        <li data-n="1.">Tu sonrisa. No hace falta explicar mucho más.</li>
+        <li data-n="2.">Tus ojos. Tampoco.</li>
+        <li data-n="3.">Lo chistosa que puedes ser cuando menos te lo esperas.</li>
+        <li data-n="4.">Lo dramática que eres. Sí, eso también entra.</li>
+        <li data-n="5.">Lo enojona. Que conste que lo pongo porque es verdad y porque de alguna forma también es tierno.</li>
+        <li data-n="6.">Tu habilidad para escuchar. Que no todo el mundo sabe hacer eso bien.</li>
+        <li data-n="7.">Tu forma de hacer las cosas. Hay algo en cómo las haces que simplemente se nota que eres tú.</li>
+        <li data-n="8.">Cómo piensas en el futuro. Me gusta que tengas una visión, que no vayas por la vida sin dirección.</li>
+        <li data-n="9.">Tu carácter. Tiene sus momentos pero en general me gusta que seas así.</li>
+        <li data-n="10.">Tu cuerpo. No voy a fingir que no.</li>
+        <li data-n="11.">Tu frente 😹 — perdona pero tenía que estar.</li>
+        <li data-n="12.">Lo bruta que puedes llegar a ser a veces. No sé cómo explicarlo pero es tierno, de verdad.</li>
+        <li data-n="13.">Que tenemos cosas en común, cosas que me gustan a mí también. Eso siempre suma.</li>
+        <li data-n="14.">Que crees en Dios igual que yo. Bueno, yo más que tú, pero el punto es que lo compartimos.</li>
+        <li data-n="15.">Y la última, que es la más simple y la más verdadera: me gusta el simple hecho de que me gustas tú.</li>
+      </ul>
+
+      <div class="letter-body" style="margin-top:1.4rem;">
+        <p>No sé si esto tiene mucho sentido o si lo estoy escribiendo bien, pero era lo que quería decirte.</p>
+        <p>Te quiero mucho.</p>
+      </div>
+
+      <p class="letter-signature">Siempre, yo 🌹</p>
+    </div>
+  </div>
+
+  <div class="confetti-hearts" id="hearts"></div>
+
+<script>
+  const petalBox = document.getElementById('petals');
+  for (let i = 0; i < 22; i++) {
+    const p = document.createElement('div');
+    p.className = 'petal';
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.animationDuration = (6 + Math.random() * 8) + 's';
+    p.style.animationDelay = (Math.random() * 10) + 's';
+    p.style.transform = `rotate(${Math.random()*360}deg) scale(${.6+Math.random()})`;
+    petalBox.appendChild(p);
+  }
+
+  let noScale = 1;
+  const btnNo = document.getElementById('btn-no');
+
+  function shrinkNo() {
+    noScale = Math.max(0.08, noScale * 0.62);
+    btnNo.style.transform = `scale(${noScale})`;
+    btnNo.style.opacity = Math.max(0.15, noScale + 0.1);
+    if (noScale < 0.12) btnNo.style.pointerEvents = 'none';
+  }
+
+  function show(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  function showLetter() {
+    show('letter-screen');
+    launchHearts();
+  }
+
+  function launchHearts() {
+    const box = document.getElementById('hearts');
+    const emojis = ['❤️','💖','💗','💕','🌹','✨','🌸'];
+    for (let i = 0; i < 35; i++) {
+      setTimeout(() => {
+        const h = document.createElement('div');
+        h.className = 'ch';
+        h.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        h.style.left = Math.random() * 100 + 'vw';
+        h.style.bottom = '-30px';
+        h.style.animationDelay = Math.random() * .8 + 's';
+        box.appendChild(h);
+        setTimeout(() => h.remove(), 3200);
+      }, i * 80);
+    }
+  }
+</script>
+</body>
+</html>
